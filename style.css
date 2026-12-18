@@ -1,0 +1,249 @@
+/* ===== 1. Warna dan dasar ===== */
+:root {
+  --utama: #1d3b72;
+  --utama-gelap: #142c57;
+  --tanda: #f2a900;
+  --teks: #1c2733;
+  --teks-redup: #55616e;
+  --garis: #d5dbe2;
+  --batas-input: #8b97a5;
+  --latar-redup: #f1f4f8;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  font-family: "Lexend", "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--teks);
+  background: #ffffff;
+}
+:focus-visible { outline: 3px solid var(--tanda); outline-offset: 2px; }
+
+.tersembunyi {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+
+/* ===== 2. Tombol dan isian ===== */
+button, input, select, textarea { font: inherit; color: inherit; }
+button {
+  min-height: 42px;
+  padding: 0 14px;
+  font-weight: 500;
+  background: #ffffff;
+  border: 1px solid var(--batas-input);
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:hover { background: var(--latar-redup); }
+button:disabled { opacity: .55; cursor: progress; }
+button[aria-pressed="true"] { color: #ffffff; background: var(--teks); border-color: var(--teks); }
+button.utama { font-weight: 600; color: #ffffff; background: var(--utama); border-color: var(--utama); }
+button.utama:hover { background: var(--utama-gelap); }
+button.hapus { color: #a30d18; border-color: #a30d18; }
+button.hapus:hover { background: #fdeced; }
+
+input:not([type="color"], [type="radio"], [type="checkbox"]), select, textarea {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  background: #ffffff;
+  border: 1px solid var(--batas-input);
+  border-radius: 6px;
+}
+textarea { resize: vertical; }
+input[type="color"] {
+  width: 52px; height: 36px; padding: 2px;
+  background: #ffffff; border: 1px solid var(--batas-input); border-radius: 6px; cursor: pointer;
+}
+
+/* ===== 3. Header dan tab ===== */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 10px 20px;
+  color: #ffffff;
+  background: var(--utama);
+}
+.header h1 { font-size: 20px; font-weight: 700; line-height: 1.3; }
+.tab { display: flex; gap: 8px; }
+.tab button { color: #ffffff; background: transparent; border-color: #8fa3c8; }
+.tab button:hover { background: var(--utama-gelap); }
+.tab button[aria-pressed="true"] { color: var(--utama); background: #ffffff; border-color: #ffffff; }
+
+/* ===== 4. Tata letak halaman ===== */
+.isi {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  grid-template-areas: "panel utama";
+}
+.area-peta { grid-area: utama; position: relative; min-height: 0; }
+#map { width: 100%; height: 100%; background: #f2efe9; font-family: inherit; }
+.panel { grid-area: panel; overflow-y: auto; border-right: 1px solid var(--garis); }
+
+.area-pratinjau {
+  grid-area: utama;
+  min-width: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #dfe4ea;
+}
+#pratinjau { max-width: 100%; max-height: calc(100dvh - 120px); background: #ffffff; box-shadow: 0 2px 10px rgba(28, 39, 51, .3); }
+
+/* ===== 5. Isi panel ===== */
+.bagian { padding: 16px 20px; border-bottom: 1px solid var(--garis); }
+.bagian:last-child { border-bottom: 0; }
+.bagian h2 { margin-bottom: 10px; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.baris-tombol { display: flex; gap: 8px; }
+.baris-tombol button { flex: 1; }
+.bantuan { font-size: 13px; color: var(--teks-redup); }
+.galat { font-size: 14px; color: #a30d18; }
+.galat:empty { display: none; }
+
+.form { display: grid; gap: 12px; }
+.form h2 { margin-bottom: 0; }
+.form label { font-size: 13.5px; font-weight: 500; }
+.form label > * { margin-top: 4px; font-size: 15px; font-weight: 400; }
+#form-sekolah, #form-bentuk { background: var(--latar-redup); }
+#form-layout h2:not(:first-child) { margin-top: 10px; }
+.dua-kolom { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form .pilih-warna { display: flex; align-items: center; gap: 12px; }
+.form .pilih-warna > * { margin: 0; }
+.export { position: sticky; top: 0; z-index: 2; background: #ffffff; }
+#status-export { margin-top: 10px; font-size: 14px; }
+#status-export:empty { display: none; }
+
+.filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+.filter button { min-height: 38px; padding: 0 12px; border-radius: 19px; }
+
+.daftar { margin: 0 -20px; padding: 0; list-style: none; }
+.daftar button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 20px;
+  font-weight: 400;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.daftar button:hover { background: var(--latar-redup); }
+.daftar button[aria-current="true"] { background: #e2e9f4; }
+.daftar strong { display: block; font-weight: 600; line-height: 1.35; }
+.daftar small { font-size: 13px; color: var(--teks-redup); }
+.daftar .kosong { padding: 8px 20px; color: var(--teks-redup); }
+
+.warna-kategori { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.warna-kategori label { display: flex; align-items: center; gap: 10px; }
+
+/* ===== 6. Lencana jenjang dan contoh garis/area ===== */
+.lencana {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 30px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 4px;
+}
+.contoh { flex: none; width: 46px; height: 24px; }
+.contoh.garis { height: 5px; border-radius: 3px; }
+.contoh.area { border: 3px solid; border-radius: 2px; }
+
+/* ===== 7. Petunjuk dan pesan di atas peta ===== */
+.petunjuk {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 10px 12px;
+  color: #ffffff;
+  background: var(--teks);
+  border-radius: 8px;
+  transform: translateX(-50%);
+}
+.petunjuk p { padding: 0 6px; }
+.petunjuk button { color: var(--teks); border-color: #ffffff; }
+.sedang-menggambar .leaflet-grab, .sedang-menggambar .leaflet-interactive { cursor: crosshair; }
+.pesan-peta {
+  position: absolute; left: 50%; top: 60px; z-index: 900;
+  width: min(90%, 420px); padding: 12px 16px;
+  color: #ffffff; background: var(--teks); border-radius: 6px; transform: translateX(-50%);
+}
+
+/* ===== 8. Marker, popup, dan kontrol Leaflet ===== */
+.marker-sekolah { position: relative; }
+.marker-sekolah .lencana {
+  position: relative;
+  width: 44px;
+  height: 28px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(20, 30, 45, .55);
+}
+.marker-sekolah::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 27px;
+  border: 7px solid transparent;
+  border-top: 9px solid #ffffff;
+  filter: drop-shadow(0 2px 1px rgba(20, 30, 45, .4));
+}
+.marker-sekolah.terpilih { z-index: 1000 !important; }
+.marker-sekolah.terpilih .lencana { border-color: var(--tanda); }
+.marker-sekolah.terpilih::after { border-top-color: var(--tanda); }
+.titik-gambar { background: #ffffff; border: 3px solid var(--teks); border-radius: 50%; }
+
+.leaflet-container { font-size: 14px; }
+.leaflet-popup-content-wrapper { border-radius: 6px; }
+.leaflet-popup-content { margin: 14px 16px; line-height: 1.5; }
+.leaflet-popup-content h3 { font-size: 16px; line-height: 1.3; }
+.leaflet-popup-content p { margin: 6px 0 0; }
+.popup-kategori { font-weight: 600; }
+.leaflet-control-layers label { padding: 3px 0; font-size: 14px; }
+.tombol-semua { min-height: 34px; padding: 0 12px; font-weight: 600; border: 0; border-radius: 2px; }
+
+/* ===== 9. HP dan tablet kecil ===== */
+@media (max-width: 800px) {
+  .header { padding: 10px 14px; }
+  .header h1 { font-size: 16px; }
+  .tab { width: 100%; }
+  .tab button { flex: 1; }
+  .isi {
+    grid-template-columns: 1fr;
+    grid-template-rows: 48% 1fr;
+    grid-template-areas: "utama" "panel";
+  }
+  .panel { border-right: 0; border-top: 1px solid var(--garis); }
+  .bagian { padding: 14px 16px; }
+  .daftar { margin: 0 -16px; }
+  .daftar button, .daftar .kosong { padding-left: 16px; padding-right: 16px; }
+  .area-pratinjau { padding: 12px; }
+  #pratinjau { max-height: none; }
+  .petunjuk { bottom: 28px; padding: 8px; font-size: 14px; }
+  .petunjuk button { min-height: 38px; padding: 0 10px; }
+}

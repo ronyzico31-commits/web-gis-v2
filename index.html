@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Peta Sekolah Kluwut: edit dan export</title>
+  <meta name="description" content="Web GIS untuk mengedit peta sekolah di sekitar Desa Kluwut dan mengekspornya ke JPG dan PDF.">
+
+  <!-- Huruf Lexend -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+
+  <!-- CSS Leaflet, lalu CSS buatan sendiri -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="header">
+    <h1 id="judul-aplikasi"></h1>
+    <nav class="tab" aria-label="Halaman">
+      <button type="button" id="tab-edit" aria-pressed="true">Edit peta</button>
+      <button type="button" id="tab-layout" aria-pressed="false">Layout dan export</button>
+    </nav>
+  </header>
+
+  <!-- ===== HALAMAN 1: EDIT PETA ===== -->
+  <main id="halaman-edit" class="isi">
+
+    <section class="area-peta" aria-label="Peta digital">
+      <div id="map"></div>
+
+      <!-- Petunjuk saat menambah marker atau menggambar -->
+      <div id="petunjuk" class="petunjuk" hidden>
+        <p id="teks-petunjuk" aria-live="polite"></p>
+        <button type="button" id="gambar-selesai">Selesai</button>
+        <button type="button" id="gambar-mundur">Hapus titik terakhir</button>
+        <button type="button" id="gambar-batal">Batal</button>
+      </div>
+
+      <p id="pesan-peta" class="pesan-peta" hidden>
+        Peta dasar tidak dapat dimuat. Periksa koneksi internet, lalu buka aplikasi lewat Live Server atau link online.
+      </p>
+    </section>
+
+    <aside class="panel" aria-label="Panel edit">
+
+      <section class="bagian alat">
+        <h2>Tambah objek</h2>
+        <div class="baris-tombol">
+          <button type="button" id="alat-marker" aria-pressed="false">Marker</button>
+          <button type="button" id="alat-garis" aria-pressed="false">Garis</button>
+          <button type="button" id="alat-area" aria-pressed="false">Area</button>
+        </div>
+      </section>
+
+      <!-- Form edit. Muncul saat marker, garis, atau area dipilih -->
+      <form id="form-sekolah" class="bagian form" hidden>
+        <h2>Edit marker</h2>
+        <label>Nama <input name="nama" required></label>
+        <label>Kategori <select name="kategori"></select></label>
+        <label>Alamat <input name="alamat"></label>
+        <label>Deskripsi <textarea name="deskripsi" rows="2"></textarea></label>
+        <div class="dua-kolom">
+          <label>Latitude <input name="lat" inputmode="text" required></label>
+          <label>Longitude <input name="lng" inputmode="text" required></label>
+        </div>
+        <label>Jumlah siswa <input name="siswa" type="number" min="0"></label>
+        <p class="bantuan">Marker yang dipilih juga bisa digeser langsung di peta.</p>
+        <p class="galat" id="galat-sekolah" role="alert"></p>
+        <div class="baris-tombol">
+          <button type="submit" class="utama">Simpan</button>
+          <button type="button" class="tutup">Tutup</button>
+          <button type="button" class="hapus">Hapus</button>
+        </div>
+      </form>
+
+      <form id="form-bentuk" class="bagian form" hidden>
+        <h2 id="judul-form-bentuk">Edit garis</h2>
+        <label>Nama <input name="nama" required></label>
+        <label>Keterangan <textarea name="keterangan" rows="2"></textarea></label>
+        <label class="pilih-warna">Warna <input name="warna" type="color"></label>
+        <p class="bantuan" id="ukuran-bentuk"></p>
+        <div class="baris-tombol">
+          <button type="submit" class="utama">Simpan</button>
+          <button type="button" class="tutup">Tutup</button>
+          <button type="button" class="hapus">Hapus</button>
+        </div>
+      </form>
+
+      <section class="bagian">
+        <h2 id="judul-daftar">Sekolah</h2>
+        <label class="tersembunyi" for="input-cari">Cari sekolah</label>
+        <input type="search" id="input-cari" placeholder="Cari nama atau alamat" autocomplete="off">
+        <div id="filter" class="filter" role="group" aria-label="Saring menurut jenjang"></div>
+        <ul id="daftar-sekolah" class="daftar"></ul>
+      </section>
+
+      <section class="bagian">
+        <h2>Garis dan area</h2>
+        <ul id="daftar-bentuk" class="daftar"></ul>
+      </section>
+
+      <section class="bagian">
+        <h2>Warna kategori</h2>
+        <div id="warna-kategori" class="warna-kategori"></div>
+      </section>
+
+      <section class="bagian">
+        <p class="bantuan">Perubahan tersimpan otomatis di browser ini.</p>
+        <button type="button" id="reset">Kembalikan data awal</button>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ===== HALAMAN 2: LAYOUT DAN EXPORT ===== -->
+  <main id="halaman-layout" class="isi" hidden>
+
+    <section class="area-pratinjau" aria-label="Pratinjau layout peta">
+      <canvas id="pratinjau" role="img" aria-label="Pratinjau layout peta yang akan diekspor"></canvas>
+    </section>
+
+    <aside class="panel" aria-label="Pengaturan layout">
+      <section class="bagian export">
+        <div class="baris-tombol">
+          <button type="button" id="export-jpg" class="utama">Export JPG</button>
+          <button type="button" id="export-pdf" class="utama">Export PDF</button>
+        </div>
+        <p id="status-export" aria-live="polite"></p>
+      </section>
+
+      <form id="form-layout" class="bagian form">
+        <h2>Kertas dan kualitas</h2>
+        <div class="dua-kolom">
+          <label>Ukuran kertas
+            <select name="kertas"><option>A4</option><option>A3</option></select>
+          </label>
+          <label>Orientasi
+            <select name="orientasi">
+              <option value="landscape">Landscape</option>
+              <option value="portrait">Portrait</option>
+            </select>
+          </label>
+          <label>Resolusi
+            <select name="dpi">
+              <option value="150">150 dpi</option>
+              <option value="200" selected>200 dpi</option>
+              <option value="300">300 dpi</option>
+            </select>
+          </label>
+          <label>Peta dasar
+            <select name="dasar"></select>
+          </label>
+        </div>
+        <label>Wilayah yang dicetak
+          <select name="wilayah">
+            <option value="semua">Semua objek di peta</option>
+            <option value="editor">Sesuai tampilan di halaman Edit peta</option>
+          </select>
+        </label>
+        <label class="pilih-warna">Warna judul <input name="tema" type="color" value="#1d3b72"></label>
+
+        <h2>Isi layout</h2>
+        <label>Judul peta <input name="judul"></label>
+        <label>Subjudul <input name="subjudul"></label>
+        <label>Keterangan <textarea name="keterangan" rows="3"></textarea></label>
+        <label>Sumber data <textarea name="sumber" rows="3"></textarea></label>
+        <label>Pembuat <textarea name="pembuat" rows="2"></textarea></label>
+        <label>Tanggal pembuatan <input name="tanggal" type="date"></label>
+      </form>
+    </aside>
+  </main>
+
+  <!-- Pustaka: Leaflet untuk peta, jsPDF untuk membuat PDF -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/jspdf@4.2.1/dist/jspdf.umd.min.js"
+          integrity="sha256-5lUfzcMvCdaFOyxRJtGNAdlEfg2mGKQaEevu4PbCDVQ=" crossorigin=""></script>
+
+  <!-- Kode aplikasi, urutannya penting -->
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+  <script src="layout.js"></script>
+</body>
+</html>
